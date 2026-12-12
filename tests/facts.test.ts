@@ -1,6 +1,7 @@
 import { Grassland, Ocean } from '@civ-clone/civ2-world/Terrains';
 import { Settlers, Warrior } from '@civ-clone/civ2-unit/Units';
 import { hutFacts, powerRanks, trailsTheHumans } from '../lib/facts';
+import CanFoundCity from '@civ-clone/core-city/Rules/CanFoundCity';
 import ClientRegistry from '@civ-clone/core-client/ClientRegistry';
 import Dependencies from '../lib/Dependencies';
 import Effect from '@civ-clone/core-rule/Effect';
@@ -161,6 +162,21 @@ describe('hutFacts', function (): void {
     expect(factsAt(13, 10).fertility).equal(15);
     // Within the 21.
     expect(factsAt(11, 10).fertility).equal(0);
+
+    // A square a `CanFoundCity` rule refuses the player reads as no fertility too, and only for that player.
+    const refused = world.get(13, 10);
+
+    dependencies.ruleRegistry.register(
+      new CanFoundCity(
+        new Effect(
+          (tile: unknown, player: unknown): boolean =>
+            !(tile === refused && player === computer)
+        )
+      )
+    );
+
+    expect(factsAt(13, 10).fertility).equal(0);
+    expect(factsAt(14, 10).fertility).equal(15);
   });
 
   it("finds a city's 45 squares across the east-west wrap", async (): Promise<void> => {

@@ -16,6 +16,7 @@ import {
 } from '@civ-clone/civ2-science/lib/advanceIndex';
 import Advance from '@civ-clone/core-science/Advance';
 import BarbariansRule from '@civ-clone/base-goody-hut-barbarians/Rules/Barbarians';
+import CanFoundCity from '@civ-clone/core-city/Rules/CanFoundCity';
 import City from '@civ-clone/core-city/City';
 import CityRegistry from '@civ-clone/core-city/CityRegistry';
 import Dependencies from './Dependencies';
@@ -189,9 +190,14 @@ export const hutFacts = (
     // Within a city's 21 squares the game reads the city's owner, and over its 45 squares it lowers fertility below 8
     //  (`city_refresh_area_tiles`): either way no tribe's city. The 45 reach civ2 distance 4, so a hut 4 from a city can
     //  be inside them.
-    fertility: cities.some((city: City): boolean => inCityArea(tile, city))
-      ? 0
-      : fertility(tile, dependencies.terrainFeatureRegistry),
+    //  A square a `CanFoundCity` rule refuses the player (inside another's borders, with Culture) reads the same way.
+    fertility:
+      cities.some((city: City): boolean => inCityArea(tile, city)) ||
+      !dependencies.ruleRegistry
+        .process(CanFoundCity, tile, player)
+        .every((allowed: boolean): boolean => allowed)
+        ? 0
+        : fertility(tile, dependencies.terrainFeatureRegistry),
     knowsInvention: dependencies.playerResearchRegistry
       .getByPlayer(player)
       .completed(Invention),
