@@ -124,7 +124,7 @@ describe('hutFacts', function (): void {
   });
 
   it("reads no fertility within a city's 45 squares, 4 away included, and the map's beyond them", async (): Promise<void> => {
-    const { computer, dependencies, place } = await setUp(),
+    const { computer, dependencies, human, place } = await setUp(),
       game = new Game(),
       world = await new World(
         new Loader(
@@ -177,6 +177,9 @@ describe('hutFacts', function (): void {
 
     expect(factsAt(13, 10).fertility).equal(0);
     expect(factsAt(14, 10).fertility).equal(15);
+    expect(
+      hutFacts(onWorld, refused, place(Warrior, human, 1)).fertility
+    ).equal(15);
   });
 
   it("finds a city's 45 squares across the east-west wrap", async (): Promise<void> => {
