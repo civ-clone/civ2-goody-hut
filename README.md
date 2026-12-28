@@ -10,6 +10,9 @@ What opening a hut gives in Civilization II, the twin of civ1-goody-hut, on the 
   instead of a city or barbarians. A city needs a fertile square (civ2-world's `fertility`, none within the 45 squares
   around any city), and a tribe that can't found one are nomads (`base-goody-hut-nomads`). There is no advance on turn 0 or once you know Invention, but gold,
   and no nomads once anyone knows Explosives, but gold.
+- **An add-on's outcomes** (`Rules/GoodyHut/action`): an add-on can put something of its own in a hut, with a
+  core-goody-hut `Action` rule. One roll picks first, each add-on outcome as likely as each of the five above, and only
+  then, where none of theirs came up, is the outcome rolled.
 - **What each gives** (`lib/rewards`): 50 gold, or one time in three 25 or 100 by the level, doubled after 1000 AD;
   mercenaries of the best type anyone's advances allow (Horsemen to Riflemen, Archers to Fanatics); the advance at the
   first researchable index from a random one; Settlers with no home city.
@@ -27,5 +30,6 @@ civ2-treasury gives each player. Without a per-player Gold treasury, opening a h
   worst human's rank; here, with that rank itself.
 - **Others on the land mass** are any other civilization's cities and units there, for people and computer players
   alike; the game keeps that record for the computer players.
-- The game's random numbers are drawn in its order, from this game's generator, except a tribe's city after 1000 AD:
+- The game's random numbers are drawn in its order, from this game's generator, after one more where an add-on offers an
+  outcome of its own, and except a tribe's city after 1000 AD:
   the game draws four more there (`hut_tribe_city`: the size and each improvement), which aren't drawn here, since the city gets neither.

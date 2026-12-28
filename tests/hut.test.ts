@@ -32,7 +32,9 @@ import Terrain from '@civ-clone/core-terrain/Terrain';
 import Unit from '@civ-clone/core-unit/Unit';
 import World from '@civ-clone/core-world/World';
 import Year from '@civ-clone/core-game-year/Year';
-import action from '../Rules/GoodyHut/action';
+import Discovered from '@civ-clone/core-goody-hut/Rules/Discovered';
+import action, { OWN_OUTCOME } from '../Rules/GoodyHut/action';
+import register from '../registerRules';
 import actionPerformed from '../Rules/GoodyHut/action-performed';
 import { advanceAt } from '@civ-clone/civ2-science/lib/advanceIndex';
 import discovered from '../Rules/GoodyHut/discovered';
@@ -267,6 +269,21 @@ describe('a hut opened', function (): void {
 
   it("names civ2-unit's Settlers for nomads", (): void => {
     expect(unitTypes[0]).equal(Settlers);
+  });
+
+  it('should have a rule of every kind a hut needs once registered', (): void => {
+    const game = new Game();
+
+    register(game);
+
+    // Without its own outcome, every hut would give nothing.
+    expect(game.rules.getById(OWN_OUTCOME)).to.not.equal(null);
+    [ActionRule, ActionPerformed, Discovered, Moved].forEach((RuleType) =>
+      expect(
+        game.rules.get(RuleType as typeof Moved),
+        RuleType.name
+      ).to.not.have.length(0)
+    );
   });
 
   describe('with an add-on’s outcome beside its own', (): void => {
