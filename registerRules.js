@@ -25,7 +25,11 @@ exports.dependenciesOf = dependenciesOf;
 // Huts are placed by civ2-world (its `Distribution` and `Built` rules); these are what happens when one is opened.
 const register = (game) => {
     const dependencies = (0, exports.dependenciesOf)(game);
-    game.rules.register(...(0, action_1.default)(dependencies, game.rng), ...(0, action_performed_1.default)(game.engine), ...(0, discovered_1.default)(game.rules, game.goodyHuts, game.engine, game.rng), ...(0, unit_1.default)(dependencies, game.rng), ...(0, moved_1.default)(game.goodyHuts));
+    game.rules.register(...(0, action_1.default)(dependencies, game.rng), ...(0, action_performed_1.default)(game.engine), ...(0, discovered_1.default)(game.rules, game.goodyHuts, game.engine, game.rng, {
+        cityGrowthRegistry: game.cityGrowth,
+        cityRegistry: game.cities,
+        year: game.year,
+    }), ...(0, unit_1.default)(dependencies, game.rng), ...(0, moved_1.default)(game.goodyHuts));
 };
 exports.register = register;
 // The plugin loader imports each package for this side effect, as civ1-goody-hut's.

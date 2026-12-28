@@ -1,3 +1,5 @@
+import { City } from '../../GoodyHuts';
+import growTribeCity, { TribeCityDependencies } from '../../lib/growTribeCity';
 import {
   Engine,
   instance as engineInstance,
@@ -58,7 +60,11 @@ export const getRules = (
   ruleRegistry: RuleRegistry = ruleRegistryInstance,
   goodyHutRegistry: GoodyHutRegistry = goodyHutRegistryInstance,
   engine: Engine = engineInstance,
-  randomNumberGenerator: () => number = rngInstance
+  randomNumberGenerator: () => number = rngInstance,
+  tribeCity: Pick<
+    TribeCityDependencies,
+    'cityGrowthRegistry' | 'cityRegistry' | 'year'
+  > = {}
 ): Discovered[] => [
   new Discovered(
     'civ2-goody-hut:goody-hut/discovered/remove',
@@ -76,6 +82,15 @@ export const getRules = (
 
       if (action !== null) {
         goodyHut.action(action);
+      }
+
+      // A tribe's city from 1000 AD is bigger, with some improvements.
+      if (action instanceof City) {
+        growTribeCity(goodyHut, {
+          ...tribeCity,
+          randomNumberGenerator,
+          ruleRegistry,
+        });
       }
     })
   ),

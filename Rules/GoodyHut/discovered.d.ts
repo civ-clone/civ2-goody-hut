@@ -1,3 +1,4 @@
+import { TribeCityDependencies } from '../../lib/growTribeCity';
 import { Engine } from '@civ-clone/core-engine/Engine';
 import { GoodyHutRegistry } from '@civ-clone/core-goody-hut/GoodyHutRegistry';
 import { RuleRegistry } from '@civ-clone/core-rule/RuleRegistry';
@@ -22,6 +23,10 @@ export declare const getRules: (
   ruleRegistry?: RuleRegistry,
   goodyHutRegistry?: GoodyHutRegistry,
   engine?: Engine,
-  randomNumberGenerator?: () => number
+  randomNumberGenerator?: () => number,
+  tribeCity?: Pick<
+    TribeCityDependencies,
+    'cityGrowthRegistry' | 'cityRegistry' | 'year'
+  >
 ) => Discovered[];
 export default getRules;

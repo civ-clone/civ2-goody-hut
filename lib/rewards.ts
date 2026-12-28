@@ -1,3 +1,9 @@
+import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
+import Granary from '@civ-clone/base-city-improvement-granary/Granary';
+import Library from '@civ-clone/base-city-improvement-library/Library';
+import Marketplace from '@civ-clone/base-city-improvement-marketplace/Marketplace';
+import Temple from '@civ-clone/base-city-improvement-temple/Temple';
+
 // What each of a hut's outcomes gives, as Civilization II works it out (OpenCiv2 `src/game/retvals.cpp`, the parts of
 //  `unit_enter_hut`, richardpenman/civ2@49f26ec). `rand` is C's `rand()` (0 to 32767).
 
@@ -41,6 +47,39 @@ export const hutGold = (
   }
 
   return year > GOLD_DOUBLED_AFTER ? gold * 2 : gold;
+};
+
+/** A tribe's city is bigger from this year on, with some improvements. */
+export const TRIBE_CITY_GROWN_FROM = 1000;
+
+/**
+ * A tribe's city (`hut_tribe_city`): size 1 with no improvements before 1000 AD. From then on size 1 to 4, with a
+ *  Temple, a Marketplace one time in two, a Granary one in three and a Library one in four, drawn in that order.
+ */
+export const tribeCity = (
+  rand: () => number,
+  year: number
+): { size: number; improvements: (typeof CityImprovement)[] } => {
+  if (year < TRIBE_CITY_GROWN_FROM) {
+    return { size: 1, improvements: [] };
+  }
+
+  const size = (rand() & 3) + 1,
+    improvements: (typeof CityImprovement)[] = [Temple];
+
+  if ((rand() & 1) === 0) {
+    improvements.push(Marketplace);
+  }
+
+  if (rand() % 3 === 0) {
+    improvements.push(Granary);
+  }
+
+  if ((rand() & 3) === 0) {
+    improvements.push(Library);
+  }
+
+  return { size, improvements };
 };
 
 /** The @UNITS rows mercenaries can be. */

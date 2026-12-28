@@ -28,7 +28,11 @@ export const register = (game: Game): void => {
   game.rules.register(
     ...goodyHutAction(dependencies, game.rng),
     ...goodyHutActionPerformed(game.engine),
-    ...goodyHutDiscovered(game.rules, game.goodyHuts, game.engine, game.rng),
+    ...goodyHutDiscovered(game.rules, game.goodyHuts, game.engine, game.rng, {
+      cityGrowthRegistry: game.cityGrowth,
+      cityRegistry: game.cities,
+      year: game.year,
+    }),
     ...goodyHutUnit(dependencies, game.rng),
     ...unitMoved(game.goodyHuts)
   );
