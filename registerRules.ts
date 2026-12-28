@@ -1,5 +1,6 @@
 import { Game, defaultGame } from '@civ-clone/core-game';
 import Dependencies from './lib/Dependencies';
+import goodyHutAction from './Rules/GoodyHut/action';
 import goodyHutActionPerformed from './Rules/GoodyHut/action-performed';
 import goodyHutDiscovered from './Rules/GoodyHut/discovered';
 import goodyHutUnit from './Rules/GoodyHut/unit';
@@ -25,8 +26,9 @@ export const register = (game: Game): void => {
   const dependencies = dependenciesOf(game);
 
   game.rules.register(
+    ...goodyHutAction(dependencies, game.rng),
     ...goodyHutActionPerformed(game.engine),
-    ...goodyHutDiscovered(dependencies, game.goodyHuts, game.engine, game.rng),
+    ...goodyHutDiscovered(game.rules, game.goodyHuts, game.engine, game.rng),
     ...goodyHutUnit(dependencies, game.rng),
     ...unitMoved(game.goodyHuts)
   );
