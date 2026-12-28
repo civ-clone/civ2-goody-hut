@@ -1,6 +1,7 @@
 import {
   Advance,
   Barbarians,
+  City as TribeCity,
   Gold,
   Nomads,
   Unit as Mercenaries,
@@ -16,6 +17,11 @@ import Barbarian from '@civ-clone/base-civilization-barbarian/Barbarian';
 import ActionRule from '@civ-clone/core-goody-hut/Rules/Action';
 import ActionPerformed from '@civ-clone/core-goody-hut/Rules/ActionPerformed';
 import BarbariansRule from '@civ-clone/base-goody-hut-barbarians/Rules/Barbarians';
+import CityGrowth from '@civ-clone/core-city-growth/CityGrowth';
+import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
+import CityImprovementCreated from '@civ-clone/core-city-improvement/Rules/Created';
+import { TribeCityDependencies } from '../lib/growTribeCity';
+import PlayerCity from '@civ-clone/core-city/City';
 import Created from '@civ-clone/core-unit/Rules/Created';
 import Dependencies from '../lib/Dependencies';
 import Effect from '@civ-clone/core-rule/Effect';
@@ -78,7 +84,8 @@ const setUp = async (TerrainType: typeof Terrain, ...rolls: number[]) => {
     performed: GoodyHutAction[] = [],
     created: Unit[] = [],
     rng = asRolls(...rolls),
-    dependencies: Dependencies = {
+    year = { now: -1000 },
+    dependencies: Dependencies & TribeCityDependencies = {
       cityRegistry: game.cities,
       clientRegistry: game.clients,
       gameDifficultyRegistry: game.difficulty,
@@ -90,7 +97,8 @@ const setUp = async (TerrainType: typeof Terrain, ...rolls: number[]) => {
       terrainFeatureRegistry: game.terrainFeatures,
       turn: game.turn,
       unitRegistry: game.units,
-      year: { value: () => -1000 } as unknown as Year,
+      cityGrowthRegistry: game.cityGrowth,
+      year: { value: () => year.now } as unknown as Year,
     };
 
   game.players.register(player);
@@ -104,7 +112,13 @@ const setUp = async (TerrainType: typeof Terrain, ...rolls: number[]) => {
   game.rules.register(
     ...action(dependencies, rng),
     ...actionPerformed(game.engine),
-    ...discovered(game.rules, game.goodyHuts, game.engine, rng),
+    ...discovered(game.rules, game.goodyHuts, game.engine, rng, dependencies),
+    // As civ2-city and civ2-city-improvement do for a city and an improvement made.
+    new CityImprovementCreated(
+      new Effect((improvement: CityImprovement): void =>
+        game.cityImprovements.register(improvement)
+      )
+    ),
     ...unitRule(dependencies, rng),
     ...moved(game.goodyHuts),
     new ActionPerformed(
@@ -119,6 +133,16 @@ const setUp = async (TerrainType: typeof Terrain, ...rolls: number[]) => {
       })
     )
   );
+
+  // The city a hut makes tells the default game's rules (`City#perform`), not these, so it's given its size here.
+  const register = game.cities.register.bind(game.cities);
+
+  game.cities.register = (...cities: PlayerCity[]): void => {
+    register(...cities);
+    cities.forEach((city) =>
+      game.cityGrowth.register(new CityGrowth(city, game.rules))
+    );
+  };
 
   // Advance the turn past 0, where an advance is gold.
   game.turn.increment();
@@ -138,6 +162,9 @@ const setUp = async (TerrainType: typeof Terrain, ...rolls: number[]) => {
     goodyHut,
     performed,
     player,
+    setYear: (now: number): void => {
+      year.now = now;
+    },
     tile,
   };
 };
@@ -265,6 +292,49 @@ describe('a hut opened', function (): void {
     expect(created.slice(-1)[0]).instanceOf(Settlers);
     expect(created.slice(-1)[0].player()).equal(player);
     expect(created.slice(-1)[0].city()).equal(null);
+  });
+
+  describe("a tribe's city", (): void => {
+    // The first roll gives the city; then the size, and each improvement's.
+    const opened = async (year: number, ...rolls: number[]) => {
+      const { enter, game, performed, player, setYear, tile } = await setUp(
+        Grassland,
+        0,
+        ...rolls
+      );
+
+      player.setCivilization({
+        getCityName: () => 'Tribe',
+      } as any);
+      setYear(year);
+      enter();
+
+      expect(performed[0]).instanceOf(TribeCity);
+
+      const city = game.cities.getByTile(tile)!;
+
+      return {
+        improvements: game.cityImprovements
+          .getByCity(city)
+          .map((improvement) => improvement.constructor.name),
+        size: game.cityGrowth.getByCity(city).size(),
+      };
+    };
+
+    it('is size 1 with no improvements before 1000 AD, and draws nothing', async (): Promise<void> => {
+      expect(await opened(999)).eql({ improvements: [], size: 1 });
+    });
+
+    it('is size 1 to 4 with a Temple, and maybe more, from 1000 AD', async (): Promise<void> => {
+      expect(await opened(1000, 3, 0, 0, 0)).eql({
+        improvements: ['Temple', 'Marketplace', 'Granary', 'Library'],
+        size: 4,
+      });
+      expect(await opened(1500, 4, 1, 1, 1)).eql({
+        improvements: ['Temple'],
+        size: 1,
+      });
+    });
   });
 
   it("names civ2-unit's Settlers for nomads", (): void => {

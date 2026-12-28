@@ -1,6 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getRules = exports.chooseAction = exports.ownChances = void 0;
+const GoodyHuts_1 = require("../../GoodyHuts");
+const growTribeCity_1 = require("../../lib/growTribeCity");
 const Engine_1 = require("@civ-clone/core-engine/Engine");
 const GoodyHutRegistry_1 = require("@civ-clone/core-goody-hut/GoodyHutRegistry");
 const entering_1 = require("@civ-clone/base-goody-hut/lib/entering");
@@ -29,12 +31,20 @@ const chooseAction = (goodyHut, unit, ruleRegistry, randomNumberGenerator) => {
 };
 exports.chooseAction = chooseAction;
 // A hut opened: it goes, what it holds is performed (`chooseAction`), and the engine's listeners are told.
-const getRules = (ruleRegistry = RuleRegistry_1.instance, goodyHutRegistry = GoodyHutRegistry_1.instance, engine = Engine_1.instance, randomNumberGenerator = core_random_1.instance) => [
+const getRules = (ruleRegistry = RuleRegistry_1.instance, goodyHutRegistry = GoodyHutRegistry_1.instance, engine = Engine_1.instance, randomNumberGenerator = core_random_1.instance, tribeCity = {}) => [
     new Discovered_1.default('civ2-goody-hut:goody-hut/discovered/remove', new Effect_1.default((0, entering_1.removeHut)(goodyHutRegistry))),
     new Discovered_1.default('civ2-goody-hut:goody-hut/discovered/outcome', new Effect_1.default((goodyHut, unit) => {
         const action = (0, exports.chooseAction)(goodyHut, unit, ruleRegistry, randomNumberGenerator);
         if (action !== null) {
             goodyHut.action(action);
+        }
+        // A tribe's city from 1000 AD is bigger, with some improvements.
+        if (action instanceof GoodyHuts_1.City) {
+            (0, growTribeCity_1.default)(goodyHut, {
+                ...tribeCity,
+                randomNumberGenerator,
+                ruleRegistry,
+            });
         }
     })),
     new Discovered_1.default('civ2-goody-hut:goody-hut/discovered/emit', new Effect_1.default((0, entering_1.emitHutDiscovered)(engine))),

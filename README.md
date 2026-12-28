@@ -24,12 +24,9 @@ civ2-treasury gives each player. Without a per-player Gold treasury, opening a h
 
 - **Barbarians:** while the game has none (no `Barbarians` rule registered), a hut's barbarians are mercenaries. With
   barbarians, the horde is the barbarians' package's to raise, and Civilization II's early "nothing happens" is too.
-- **A tribe's city after 1000 AD** is the size and improvements of any other (size 1, none): Civilization II's is size 1
-  to 4 with a Temple and maybe a Marketplace, Granary or Library.
 - **Rank:** the game compares a computer player's power rank with the rank of the civilization whose number is the
   worst human's rank; here, with that rank itself.
 - **Others on the land mass** are any other civilization's cities and units there, for people and computer players
   alike; the game keeps that record for the computer players.
 - The game's random numbers are drawn in its order, from this game's generator, after one more where an add-on offers an
-  outcome of its own, and except a tribe's city after 1000 AD:
-  the game draws four more there (`hut_tribe_city`: the size and each improvement), which aren't drawn here, since the city gets neither.
+  outcome of its own.
