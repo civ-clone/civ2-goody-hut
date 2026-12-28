@@ -13,6 +13,7 @@ import {
   Warrior,
 } from '@civ-clone/civ2-unit/Units';
 import Barbarian from '@civ-clone/base-civilization-barbarian/Barbarian';
+import ActionRule from '@civ-clone/core-goody-hut/Rules/Action';
 import ActionPerformed from '@civ-clone/core-goody-hut/Rules/ActionPerformed';
 import BarbariansRule from '@civ-clone/base-goody-hut-barbarians/Rules/Barbarians';
 import Created from '@civ-clone/core-unit/Rules/Created';
@@ -31,6 +32,7 @@ import Terrain from '@civ-clone/core-terrain/Terrain';
 import Unit from '@civ-clone/core-unit/Unit';
 import World from '@civ-clone/core-world/World';
 import Year from '@civ-clone/core-game-year/Year';
+import action from '../Rules/GoodyHut/action';
 import actionPerformed from '../Rules/GoodyHut/action-performed';
 import { advanceAt } from '@civ-clone/civ2-science/lib/advanceIndex';
 import discovered from '../Rules/GoodyHut/discovered';
@@ -98,8 +100,9 @@ const setUp = async (TerrainType: typeof Terrain, ...rolls: number[]) => {
   );
   game.goodyHuts.register(goodyHut);
   game.rules.register(
+    ...action(dependencies, rng),
     ...actionPerformed(game.engine),
-    ...discovered(dependencies, game.goodyHuts, game.engine, rng),
+    ...discovered(game.rules, game.goodyHuts, game.engine, rng),
     ...unitRule(dependencies, rng),
     ...moved(game.goodyHuts),
     new ActionPerformed(
@@ -264,5 +267,39 @@ describe('a hut opened', function (): void {
 
   it("names civ2-unit's Settlers for nomads", (): void => {
     expect(unitTypes[0]).equal(Settlers);
+  });
+
+  describe('with an add-on’s outcome beside its own', (): void => {
+    class Relic extends GoodyHutAction {}
+
+    // `roll` is of 32768: the first roll picks between the original's five chances and the add-on's one.
+    const opened = async (...rolls: number[]): Promise<GoodyHutAction[]> => {
+      const { enter, game, performed } = await setUp(Desert, ...rolls);
+
+      game.rules.register(
+        new ActionRule(
+          'test:goody-hut/action/relic',
+          new Effect((hut: GoodyHut, unit: Unit) => new Relic(hut, unit))
+        )
+      );
+      enter();
+
+      return performed;
+    };
+
+    it('should give the add-on’s one time in six', async (): Promise<void> => {
+      const performed = await opened(Math.ceil((32768 * 5) / 6));
+
+      expect(performed).to.have.length(1);
+      expect(performed[0]).to.be.instanceOf(Relic);
+    });
+
+    it('should give one of its own the other five, rolled as the original does', async (): Promise<void> => {
+      // Just under five sixths, then the original's own roll of five: 2, gold.
+      const performed = await opened(Math.floor((32768 * 5) / 6) - 1, 2, 0, 0);
+
+      expect(performed).to.have.length(1);
+      expect(performed[0]).to.be.instanceOf(Gold);
+    });
   });
 });
